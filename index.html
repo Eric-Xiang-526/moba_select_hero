@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>随机英雄选择器（不重复）</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+button, input { margin: 5px 0; }
+.result { margin-top: 15px; border: 1px solid #ccc; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h2>随机英雄选择器（英雄不重复）</h2>
+
+<div>
+    游戏人数：<input type="number" id="playerCount" value="3" min="1">
+</div>
+<div>
+    每人可选英雄数量 k：<input type="number" id="heroCount" value="2" min="1">
+</div>
+
+<h3>选择英雄池（可多选）</h3>
+<label><input type="checkbox" value="紫晶之影"> 紫晶之影</label>
+<label><input type="checkbox" value="阿瑞斯"> 阿瑞斯</label>
+<label><input type="checkbox" value="苍狼"> 苍狼</label>
+<label><input type="checkbox" value="银翼"> 银翼</label>
+
+
+<br><br>
+<button onclick="initGame()">初始化游戏</button>
+<button onclick="randomPick()" id="pickBtn" disabled>随机选择英雄</button>
+
+<div class="result" id="output"></div>
+
+<script>
+// ====== 英雄数据（已去重） ======
+const heroPools = {
+    "紫晶之影": [
+        "暗影之刃","狂鲨","噬魂者","雷神","死神","暴熊",
+        "灵魂医者","血之利爪","冰之圣女","灭杀者","炎舞者",
+        "赌徒","契约者","鹰眼","风行者","忍者","湛蓝之剑",
+        "幻影之枪","圣骑士","重铠骑士"
+    ],
+    "阿瑞斯": [
+        "魔音之晶",
+        "霜语者",
+        "黑市商人",
+        "武器大师",
+        "奇迹魔术师",
+        "剑风",
+        "纵火者",
+        "神殿守卫",
+        "魅影之锋"
+    ],
+    "苍狼": [
+        "奔流骑士","古之太刀","灵魂祭祀","探险家",
+        "虚空术士","封印师","嗜血男爵","战场猛虎"
+    ],
+    "银翼": [
+        "苦僧",
+        "占卜师",
+        "黑衣剑士",
+        "亡灵法师",
+        "重炮公主",
+        "炎龙骑士",
+        "巨岩之力",
+        "自然之灵",
+        "月影之弓"
+    ]
+};
+
+
+let totalPlayers = 0;
+let k = 0;
+let currentPlayer = 0;
+let remainingHeroes = [];
+
+function initGame() {
+    totalPlayers = Number(playerCount.value);
+    k = Number(heroCount.value);
+    currentPlayer = 0;
+
+    const selectedPools = [...document.querySelectorAll("input[type=checkbox]:checked")]
+        .map(cb => cb.value);
+
+    if (selectedPools.length === 0) {
+        alert("请至少选择一个英雄池");
+        return;
+    }
+
+    // 合并英雄池（全局唯一）
+    remainingHeroes = [];
+    selectedPools.forEach(pool => {
+        remainingHeroes.push(...heroPools[pool]);
+    });
+
+    remainingHeroes = [...new Set(remainingHeroes)];
+
+    if (k > remainingHeroes.length) {
+        alert("k 大于当前可用英雄数量");
+        return;
+    }
+
+    pickBtn.disabled = false;
+    output.innerHTML = `游戏开始！剩余英雄数：${remainingHeroes.length}`;
+}
+
+function randomPick() {
+    if (currentPlayer >= totalPlayers) {
+        output.innerHTML = "所有玩家已抽取完成！";
+        pickBtn.disabled = true;
+        return;
+    }
+
+    if (remainingHeroes.length < k) {
+        output.innerHTML = "剩余英雄不足，无法继续抽取！";
+        pickBtn.disabled = true;
+        return;
+    }
+
+    // 洗牌
+    remainingHeroes.sort(() => Math.random() - 0.5);
+
+    // 抽取并移除
+    const picked = remainingHeroes.splice(0, k);
+
+    output.innerHTML = `
+        <strong>玩家 ${currentPlayer + 1}</strong> 抽到：
+        <ul>${picked.map(h => `<li>${h}</li>`).join("")}</ul>
+        剩余英雄数：${remainingHeroes.length}
+    `;
+
+    currentPlayer++;
+}
+</script>
+
+</body>
+</html>
